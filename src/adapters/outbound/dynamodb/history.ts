@@ -1,12 +1,9 @@
 // Redemption history pages (design D5, access patterns 3 and 4): newest first, 20 per page, base64url cursors.
-import { QueryCommand } from '@aws-sdk/lib-dynamodb';
-import type { Redemption } from '../domain/types.js';
-import { dynamoClient, tableName } from './clients.js';
+import { QueryCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import { InvalidCursorError, type HistoryPage, type RedemptionHistory } from '../../../application/ports/history.js';
 import { redemptionFromItem } from './items.js';
 
 const PAGE_SIZE = 20;
-
-export class InvalidCursorError extends Error {}
 
 interface History {
   index?: 'GSI1';
@@ -40,11 +37,11 @@ function decodeCursor(cursor: string, history: History): Record<string, string> 
   return key as Record<string, string>;
 }
 
-async function page(history: History, cursor: string | undefined): Promise<{ items: Redemption[]; nextCursor?: string }> {
+async function page(db: DynamoDBDocumentClient, tableName: string, history: History, cursor: string | undefined): Promise<HistoryPage> {
   // One item more than a page shows whether another page exists, so a full last page carries no cursor.
-  const result = await dynamoClient().send(
+  const result = await db.send(
     new QueryCommand({
-      TableName: tableName(),
+      TableName: tableName,
       ...(history.index ? { IndexName: history.index } : {}),
       KeyConditionExpression: history.keyCondition,
       ExpressionAttributeValues: history.values,
@@ -61,31 +58,39 @@ async function page(history: History, cursor: string | undefined): Promise<{ ite
   return { items: items.map(redemptionFromItem), nextCursor: encodeCursor(key) };
 }
 
-export function consumerHistory(sub: string, cursor?: string) {
-  const user = `USER#${sub}`;
-  return page(
-    {
-      index: 'GSI1',
-      partitionKey: 'GSI1PK',
-      partition: user,
-      keyAttributes: ['PK', 'SK', 'GSI1PK', 'GSI1SK'],
-      keyCondition: 'GSI1PK = :user',
-      values: { ':user': user },
+export function dynamoHistory(db: DynamoDBDocumentClient, tableName: string): RedemptionHistory {
+  return {
+    consumerHistory(sub, cursor) {
+      const user = `USER#${sub}`;
+      return page(
+        db,
+        tableName,
+        {
+          index: 'GSI1',
+          partitionKey: 'GSI1PK',
+          partition: user,
+          keyAttributes: ['PK', 'SK', 'GSI1PK', 'GSI1SK'],
+          keyCondition: 'GSI1PK = :user',
+          values: { ':user': user },
+        },
+        cursor,
+      );
     },
-    cursor,
-  );
-}
 
-export function shopHistory(merchantId: string, cursor?: string) {
-  const pk = `MERCHANT#${merchantId}`;
-  return page(
-    {
-      partitionKey: 'PK',
-      partition: pk,
-      keyAttributes: ['PK', 'SK'],
-      keyCondition: 'PK = :pk AND begins_with(SK, :redemption)',
-      values: { ':pk': pk, ':redemption': 'REDEMPTION#' },
+    shopHistory(merchantId, cursor) {
+      const pk = `MERCHANT#${merchantId}`;
+      return page(
+        db,
+        tableName,
+        {
+          partitionKey: 'PK',
+          partition: pk,
+          keyAttributes: ['PK', 'SK'],
+          keyCondition: 'PK = :pk AND begins_with(SK, :redemption)',
+          values: { ':pk': pk, ':redemption': 'REDEMPTION#' },
+        },
+        cursor,
+      );
     },
-    cursor,
-  );
+  };
 }

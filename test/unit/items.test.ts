@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { merchantProfileItem, offerFromItem, offerItem, profileFromItem, redemptionFromItem, redemptionItem } from '../../src/data/items.js';
+import { merchantProfileItem, offerFromItem, offerItem, profileFromItem, redemptionFromItem, redemptionItem } from '../../src/adapters/outbound/dynamodb/items.js';
 import type { MerchantProfile, Offer } from '../../src/domain/types.js';
 
 const profile: MerchantProfile = {

@@ -9,7 +9,9 @@ import {
   type CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { describe, expect, it, vi } from 'vitest';
-import { cognitoIdentity, fixtureIdentity, MerchantEmailTakenError } from '../../src/identity/identity.js';
+import { cognitoIdentity } from '../../src/adapters/outbound/cognito/identity.js';
+import { fixtureIdentity } from '../../src/adapters/outbound/fixture/identity.js';
+import { MerchantEmailTakenError } from '../../src/application/ports/identity.js';
 
 function fakeClient(handler: (command: unknown) => unknown) {
   const send = vi.fn(async (command: unknown) => handler(command));

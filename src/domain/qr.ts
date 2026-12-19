@@ -27,3 +27,10 @@ export function verifyQr(key: Buffer, value: string): { sub: string; offerId: st
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   return { sub, offerId };
 }
+
+// The key is stored base64-encoded (README). HMAC-SHA256 takes a 32-byte key.
+export function decodeQrKey(encoded: string): Buffer {
+  const key = Buffer.from(encoded, 'base64');
+  if (key.length !== 32) throw new Error('QR key must decode to 32 bytes');
+  return key;
+}

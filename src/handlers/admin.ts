@@ -1,12 +1,12 @@
 // Admin Lambda: creates merchant accounts. Called with SigV4 through the IAM authorizer (design D3).
 import type { APIGatewayProxyEventV2WithIAMAuthorizer } from 'aws-lambda';
-import { merchantProfileExists, putMerchantProfile } from '../data/merchants.js';
 import { errorResponse, json } from '../adapters/inbound/http/responses.js';
 import { geohash } from '../domain/geo.js';
 import type { MerchantProfile } from '../domain/types.js';
 import { merchantCreate, parseJsonBody } from '../adapters/inbound/http/validation.js';
-import { identity, MerchantEmailTakenError, type Identity } from '../identity/identity.js';
+import { MerchantEmailTakenError, type Identity } from '../application/ports/identity.js';
 import { router, type Route } from './router.js';
+import { identity, merchants } from './wiring.js';
 
 type AdminEvent = APIGatewayProxyEventV2WithIAMAuthorizer;
 
@@ -60,8 +60,8 @@ export function createMerchantRoute(deps: {
 
 const createMerchant = createMerchantRoute({
   identity: identity(),
-  saveProfile: putMerchantProfile,
-  profileExists: merchantProfileExists,
+  saveProfile: (profile) => merchants().putMerchantProfile(profile),
+  profileExists: (merchantId) => merchants().merchantProfileExists(merchantId),
   now: () => new Date().toISOString(),
 });
 

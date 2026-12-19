@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { tableDefinition } from '../../src/data/table.js';
+import { tableDefinition } from '../../src/adapters/outbound/dynamodb/table.js';
 
 describe('tableDefinition', () => {
   it('matches the Table resource in template.yaml', () => {

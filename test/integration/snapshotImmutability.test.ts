@@ -7,9 +7,9 @@ import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 
 // Stubbed boundaries only: SSM (the key) and Cognito (consumer lookup).
 const key = Buffer.alloc(32, 4);
-vi.mock('../../src/data/qrKey.js', () => ({ qrKey: async () => key }));
-vi.mock('../../src/identity/identity.js', async (original) => ({
-  ...(await original<typeof import('../../src/identity/identity.js')>()),
+vi.mock('../../src/handlers/wiring.js', async (original) => ({
+  ...(await original<typeof import('../../src/handlers/wiring.js')>()),
+  qrKey: async () => key,
   identity: () => ({ getConsumer: async (sub: string) => ({ sub, displayName: 'Alex' }) }),
 }));
 

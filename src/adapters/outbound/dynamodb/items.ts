@@ -1,5 +1,5 @@
 // DynamoDB item shapes from design D5: domain values plus their table and index keys.
-import type { MerchantProfile, Offer, Redemption } from '../domain/types.js';
+import type { MerchantProfile, Offer, Redemption } from '../../../domain/types.js';
 
 const KEYS = ['PK', 'SK', 'GSI1PK', 'GSI1SK', 'GSI2PK', 'GSI2SK'] as const;
 type Keyed<T> = T & { PK: string; SK: string; GSI1PK?: string; GSI1SK?: string; GSI2PK?: string; GSI2SK?: string };
