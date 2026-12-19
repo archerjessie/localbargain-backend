@@ -7,12 +7,11 @@ import { getMerchantProfile, merchantProfileExists } from '../data/merchants.js'
 import { deleteOffer, getOffer, listOffers, OfferChangedError, putOffer } from '../data/offers.js';
 import { qrKey } from '../data/qrKey.js';
 import { OfferUnavailableError, recordRedemption, removeRedemption } from '../data/redemptions.js';
-import { errorResponse } from '../domain/errors.js';
+import { errorResponse, json, noContent } from '../adapters/inbound/http/responses.js';
 import { verifyQr } from '../domain/qr.js';
-import { json, noContent } from '../domain/responses.js';
 import { snapshotRedemption } from '../domain/snapshot.js';
 import type { Offer } from '../domain/types.js';
-import { imageUploadRequest, offerCreate, offerUpdate, parseJsonBody, redemptionCreate } from '../domain/validation.js';
+import { imageUploadRequest, offerCreate, offerUpdate, parseJsonBody, redemptionCreate } from '../adapters/inbound/http/validation.js';
 import { merchantRedemptionView, merchantView, offerView } from '../domain/views.js';
 import { getCaller } from '../identity/caller.js';
 import { identity } from '../identity/identity.js';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { handler } from '../../src/handlers/discovery.js';
-import { categories } from '../../src/reference/categories.js';
+import { categories } from '../../src/domain/reference/categories.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 

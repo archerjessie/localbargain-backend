@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { categories } from '../../src/reference/categories.js';
-import { shopTypes } from '../../src/reference/shopTypes.js';
+import { categories } from '../../src/domain/reference/categories.js';
+import { shopTypes } from '../../src/domain/reference/shopTypes.js';
 
 describe('reference lists', () => {
   it('has the categories from design D6 with unique IDs', () => {

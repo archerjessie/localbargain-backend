@@ -2,14 +2,13 @@
 import { imageBaseUrl } from '../data/clients.js';
 import { discoveryCandidates, merchantPartition } from '../data/merchants.js';
 import { discover } from '../domain/discovery.js';
-import { errorResponse } from '../domain/errors.js';
+import { errorResponse, json } from '../adapters/inbound/http/responses.js';
 import { searchLocalities } from '../domain/localitySearch.js';
-import { json } from '../domain/responses.js';
-import { discoveryQuery, locationsQuery, parseRequest } from '../domain/validation.js';
+import { discoveryQuery, locationsQuery, parseRequest } from '../adapters/inbound/http/validation.js';
 import { merchantView, offerView } from '../domain/views.js';
 import { getCaller } from '../identity/caller.js';
-import { categories } from '../reference/categories.js';
-import localities from '../reference/localities.json' with { type: 'json' };
+import { categories } from '../domain/reference/categories.js';
+import localities from '../domain/reference/localities.json' with { type: 'json' };
 import { router } from './router.js';
 
 export const handler = router({

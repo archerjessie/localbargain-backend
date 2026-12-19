@@ -1,5 +1,5 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
-import { json, type JsonResponse } from '../domain/responses.js';
+import { json, type JsonResponse } from '../adapters/inbound/http/responses.js';
 import { findFixtureUser, type Pool } from './fixture.js';
 import { isLocalMode, type Env } from './localMode.js';
 

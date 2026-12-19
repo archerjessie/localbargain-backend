@@ -1,3 +1,5 @@
+import type { ErrorCode } from '../../../domain/errors.js';
+
 export interface JsonResponse {
   statusCode: number;
   headers: Record<string, string>;
@@ -10,4 +12,8 @@ export function json(statusCode: number, body: unknown): JsonResponse {
 
 export function noContent(): JsonResponse {
   return { statusCode: 204, headers: {}, body: '' };
+}
+
+export function errorResponse(statusCode: number, code: ErrorCode, message: string): JsonResponse {
+  return json(statusCode, { code, message });
 }
