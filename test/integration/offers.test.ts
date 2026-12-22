@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { handler as discovery } from '../../src/handlers/discovery.js';
+import { handler as discovery } from '../../src/main/discovery.js';
 import { handler } from '../../src/handlers/merchant.js';
-import { offers } from '../../src/handlers/wiring.js';
+import { offers } from '../../src/main/adapters.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';

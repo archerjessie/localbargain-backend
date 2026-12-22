@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
 import { describe, expect, it, vi } from 'vitest';
 import { json } from '../../src/adapters/inbound/http/responses.js';
-import { router } from '../../src/handlers/router.js';
+import { router } from '../../src/adapters/inbound/http/router.js';
 
 const event = (routeKey: string) => ({ routeKey }) as APIGatewayProxyEventV2WithJWTAuthorizer;
 

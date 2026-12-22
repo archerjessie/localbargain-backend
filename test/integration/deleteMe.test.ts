@@ -1,9 +1,9 @@
 import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dynamoClient, tableName } from '../../src/handlers/wiring.js';
+import { dynamoClient, tableName } from '../../src/main/adapters.js';
 import { redemptionItem } from '../../src/adapters/outbound/dynamodb/items.js';
 import type { Redemption } from '../../src/domain/types.js';
-import { handler } from '../../src/handlers/consumer.js';
+import { handler } from '../../src/main/consumer.js';
 import { apiEvent } from '../support/events.js';
 import { createTestTable } from './helpers.js';
 
@@ -12,8 +12,8 @@ const log: { call: 'disable' | 'delete'; sub: string; linkedRedemptions: number 
 const record = (call: 'disable' | 'delete') => async (sub: string) => {
   log.push({ call, sub, linkedRedemptions: (await historyFor(sub)).length });
 };
-vi.mock('../../src/handlers/wiring.js', async (original) => ({
-  ...(await original<typeof import('../../src/handlers/wiring.js')>()),
+vi.mock('../../src/main/adapters.js', async (original) => ({
+  ...(await original<typeof import('../../src/main/adapters.js')>()),
   identity: () => ({ disableConsumer: record('disable'), deleteConsumer: record('delete') }),
 }));
 

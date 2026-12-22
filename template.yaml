@@ -406,7 +406,7 @@ Resources:
         # The bundled AWS SDK is CommonJS and calls require(), which an ESM bundle lacks unless we create it.
         Banner:
           - "js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
-        EntryPoints: [src/handlers/discovery.ts]
+        EntryPoints: [src/main/discovery.ts]
     Properties:
       CodeUri: ./
       Handler: discovery.handler
@@ -469,7 +469,7 @@ Resources:
         # The bundled AWS SDK is CommonJS and calls require(), which an ESM bundle lacks unless we create it.
         Banner:
           - "js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
-        EntryPoints: [src/handlers/consumer.ts]
+        EntryPoints: [src/main/consumer.ts]
     Properties:
       CodeUri: ./
       Handler: consumer.handler

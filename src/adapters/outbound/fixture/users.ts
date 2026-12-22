@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import users from '../../local/users.json' with { type: 'json' };
+import users from '../../../../local/users.json' with { type: 'json' };
 
-export type Pool = 'consumer' | 'merchant';
+import type { Pool } from '../../../application/ports/identity.js';
 
 export interface FixtureUser {
   sub: string;

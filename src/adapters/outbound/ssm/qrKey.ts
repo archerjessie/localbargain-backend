@@ -1,4 +1,4 @@
-import { GetParameterCommand, type SSMClient } from '@aws-sdk/client-ssm';
+import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
 import type { QrKeyStore } from '../../../application/ports/qrKey.js';
 import { decodeQrKey } from '../../../domain/qr.js';
 
@@ -22,3 +22,5 @@ export function ssmQrKey(client: SSMClient, parameterName: string): QrKeyStore {
     },
   };
 }
+
+export const createSsmClient = () => new SSMClient({});

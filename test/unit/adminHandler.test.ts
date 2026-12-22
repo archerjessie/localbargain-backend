@@ -9,7 +9,7 @@ import type { APIGatewayProxyEventV2WithIAMAuthorizer } from 'aws-lambda';
 import { describe, expect, it, vi } from 'vitest';
 import type { MerchantProfile } from '../../src/domain/types.js';
 import { createMerchantRoute } from '../../src/handlers/admin.js';
-import { router } from '../../src/handlers/router.js';
+import { router } from '../../src/adapters/inbound/http/router.js';
 import { cognitoIdentity } from '../../src/adapters/outbound/cognito/identity.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';

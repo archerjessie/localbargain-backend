@@ -1,7 +1,7 @@
 import { CreateTableCommand, DeleteTableCommand } from '@aws-sdk/client-dynamodb';
 import { randomUUID } from 'node:crypto';
 import { tableDefinition } from '../../src/adapters/outbound/dynamodb/table.js';
-import { dynamoClient, tableName } from '../../src/handlers/wiring.js';
+import { dynamoClient, tableName } from '../../src/main/adapters.js';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { merchantProfileItem, offerItem } from '../../src/adapters/outbound/dynamodb/items.js';
 

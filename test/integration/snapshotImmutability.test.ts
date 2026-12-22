@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { signQr } from '../../src/domain/qr.js';
-import { handler as consumer } from '../../src/handlers/consumer.js';
+import { handler as consumer } from '../../src/main/consumer.js';
 import { handler as merchant } from '../../src/handlers/merchant.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 
 // Stubbed boundaries only: SSM (the key) and Cognito (consumer lookup).
 const key = Buffer.alloc(32, 4);
-vi.mock('../../src/handlers/wiring.js', async (original) => ({
-  ...(await original<typeof import('../../src/handlers/wiring.js')>()),
+vi.mock('../../src/main/adapters.js', async (original) => ({
+  ...(await original<typeof import('../../src/main/adapters.js')>()),
   qrKey: async () => key,
   identity: () => ({ getConsumer: async (sub: string) => ({ sub, displayName: 'Alex' }) }),
 }));

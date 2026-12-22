@@ -4,7 +4,7 @@ import {
   AdminGetUserCommand,
   AdminDeleteUserCommand,
   AdminDisableUserCommand,
-  type CognitoIdentityProviderClient,
+  CognitoIdentityProviderClient,
   ListUsersCommand,
   UsernameExistsException,
   UserNotFoundException,
@@ -105,3 +105,5 @@ export function cognitoIdentity(
     },
   };
 }
+
+export const createCognitoClient = () => new CognitoIdentityProviderClient({});

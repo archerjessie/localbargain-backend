@@ -5,8 +5,8 @@ import { geohash } from '../domain/geo.js';
 import type { MerchantProfile } from '../domain/types.js';
 import { merchantCreate, parseJsonBody } from '../adapters/inbound/http/validation.js';
 import { MerchantEmailTakenError, type Identity } from '../application/ports/identity.js';
-import { router, type Route } from './router.js';
-import { identity, merchants } from './wiring.js';
+import { router, type Route } from '../adapters/inbound/http/router.js';
+import { identity, merchants } from '../main/adapters.js';
 
 type AdminEvent = APIGatewayProxyEventV2WithIAMAuthorizer;
 
