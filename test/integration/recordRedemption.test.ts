@@ -2,7 +2,7 @@ import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { dynamoClient, offers, tableName } from '../../src/main/adapters.js';
 import { signQr } from '../../src/domain/qr.js';
-import { handler } from '../../src/handlers/merchant.js';
+import { handler } from '../../src/main/merchant.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';

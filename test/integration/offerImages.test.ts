@@ -1,7 +1,7 @@
 import { DeleteObjectsCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { s3Client } from '../../src/handlers/wiring.js';
-import { handler } from '../../src/handlers/merchant.js';
+import { s3Client } from '../../src/main/adapters.js';
+import { handler } from '../../src/main/merchant.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';

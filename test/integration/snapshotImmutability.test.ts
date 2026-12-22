@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { signQr } from '../../src/domain/qr.js';
 import { handler as consumer } from '../../src/main/consumer.js';
-import { handler as merchant } from '../../src/handlers/merchant.js';
+import { handler as merchant } from '../../src/main/merchant.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 

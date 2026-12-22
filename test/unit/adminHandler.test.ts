@@ -8,8 +8,7 @@ import {
 import type { APIGatewayProxyEventV2WithIAMAuthorizer } from 'aws-lambda';
 import { describe, expect, it, vi } from 'vitest';
 import type { MerchantProfile } from '../../src/domain/types.js';
-import { createMerchantRoute } from '../../src/handlers/admin.js';
-import { router } from '../../src/adapters/inbound/http/router.js';
+import { adminRoutes } from '../../src/adapters/inbound/http/adminRoutes.js';
 import { cognitoIdentity } from '../../src/adapters/outbound/cognito/identity.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
@@ -31,15 +30,15 @@ function setup(
   const client = { send } as unknown as CognitoIdentityProviderClient;
   const saveProfile = vi.fn(opts.save ?? (async () => {}));
   const profileExists = vi.fn(async () => opts.profileExists ?? false);
-  const route = createMerchantRoute({
-    identity: cognitoIdentity(client, { consumerPoolId: 'c', merchantPoolId: 'merchant-pool' }),
-    saveProfile,
-    profileExists,
-    now: () => '2026-11-01T00:00:00.000Z',
+  // The router turns a thrown error into the 500 response.
+  const route = adminRoutes({
+    createMerchant: () => ({
+      identity: cognitoIdentity(client, { consumerPoolId: 'c', merchantPoolId: 'merchant-pool' }),
+      merchants: { putMerchantProfile: saveProfile, merchantProfileExists: profileExists },
+      now: () => '2026-11-01T00:00:00.000Z',
+    }),
   });
-  // Through the router, which turns a thrown error into the 500 response.
-  const handler = router({ 'POST /admin/merchants': route });
-  return { route, send, saveProfile, call: () => handler(adminEvent(body)) };
+  return { route, send, saveProfile, call: () => route(adminEvent(body)) };
 }
 
 describe('POST /admin/merchants', () => {

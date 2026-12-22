@@ -2,8 +2,7 @@ import { DeleteObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { dynamoClient, tableName } from '../../src/main/adapters.js';
-import { s3Client } from '../../src/handlers/wiring.js';
+import { dynamoClient, s3Client, tableName } from '../../src/main/adapters.js';
 import { createTestTable } from './helpers.js';
 
 let drop: () => Promise<void>;
