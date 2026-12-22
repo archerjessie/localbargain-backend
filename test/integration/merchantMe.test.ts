@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { handler } from '../../src/handlers/merchant.js';
+import { handler } from '../../src/main/merchant.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems } from './helpers.js';

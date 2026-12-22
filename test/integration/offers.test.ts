@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { handler as discovery } from '../../src/main/discovery.js';
-import { handler } from '../../src/handlers/merchant.js';
+import { handler } from '../../src/main/merchant.js';
 import { offers } from '../../src/main/adapters.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';

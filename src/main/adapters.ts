@@ -7,6 +7,8 @@ import { dynamoHistory } from '../adapters/outbound/dynamodb/history.js';
 import { dynamoMerchants } from '../adapters/outbound/dynamodb/merchants.js';
 import { dynamoOffers } from '../adapters/outbound/dynamodb/offers.js';
 import { dynamoRedemptions } from '../adapters/outbound/dynamodb/redemptions.js';
+import { createS3Client } from '../adapters/outbound/s3/client.js';
+import { s3Images } from '../adapters/outbound/s3/images.js';
 import { fixtureIdentity } from '../adapters/outbound/fixture/identity.js';
 import { fixtureQrKey } from '../adapters/outbound/fixture/qrKey.js';
 import { findFixtureUser } from '../adapters/outbound/fixture/users.js';
@@ -48,6 +50,29 @@ export const merchants = () => dynamoMerchants(dynamoClient(), tableName());
 export const offers = () => dynamoOffers(dynamoClient(), tableName());
 export const redemptions = () => dynamoRedemptions(dynamoClient(), tableName());
 export const history = () => dynamoHistory(dynamoClient(), tableName());
+
+type S3 = ReturnType<typeof createS3Client>;
+let s3: S3 | undefined;
+let s3Presign: S3 | undefined;
+
+const s3For = (endpoint: string | undefined) =>
+  createS3Client(
+    endpoint ? { endpoint, accessKeyId: optionalEnv('S3_ACCESS_KEY_ID') ?? '', secretAccessKey: optionalEnv('S3_SECRET_ACCESS_KEY') ?? '' } : undefined,
+  );
+
+// For HeadObject and DeleteObject. Locally this is MinIO on the Docker network.
+export function s3Client(): S3 {
+  s3 ??= s3For(optionalEnv('S3_ENDPOINT'));
+  return s3;
+}
+
+// For presigned POSTs. Locally this is MinIO at the address the emulator can reach (http://10.0.2.2:9000).
+function s3PresignClient(): S3 {
+  s3Presign ??= s3For(optionalEnv('S3_PUBLIC_ENDPOINT') ?? optionalEnv('S3_ENDPOINT'));
+  return s3Presign;
+}
+
+export const images = () => s3Images({ client: s3Client(), presignClient: s3PresignClient(), bucket: requiredEnv('IMAGE_BUCKET') });
 
 // QR_KEY from local/env.json is public, so only local mode may use it.
 export function qrKeyStore(env: Env, ssm: Parameters<typeof ssmQrKey>[0]): QrKeyStore {
