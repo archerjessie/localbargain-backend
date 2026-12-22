@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { handler as discovery } from '../../src/handlers/discovery.js';
 import { handler } from '../../src/handlers/merchant.js';
+import { offers } from '../../src/handlers/wiring.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
-import { putOffer } from '../../src/data/offers.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 
 const centre = { lat: -37.8136, lng: 144.9631 };
@@ -113,14 +113,14 @@ describe('PATCH /merchant/offers/{offerId}', () => {
 
   it('answers 409 when the offer changed since it was read, instead of overwriting the other change', async () => {
     const { offerId } = bodyOf(await create(flatWhite));
-    const offers = bodyOf(await list()).items;
-    const offer = offers.find((o: { offerId: string }) => o.offerId === offerId);
+    const listed = bodyOf(await list()).items;
+    const offer = listed.find((o: { offerId: string }) => o.offerId === offerId);
     // Another request deactivates the offer after this one read it.
     const { discountedPriceCents: _d, imageUrl: _i, description: _desc, ...stored } = offer;
     void [_d, _i, _desc];
     const stale = { ...stored, updatedAt: offer.updatedAt };
-    await putOffer({ ...stale, active: false, updatedAt: new Date().toISOString() }, { expectedUpdatedAt: offer.updatedAt });
-    await expect(putOffer({ ...stale, percentOff: 30 }, { expectedUpdatedAt: offer.updatedAt })).rejects.toThrow();
+    await offers().putOffer({ ...stale, active: false, updatedAt: new Date().toISOString() }, { expectedUpdatedAt: offer.updatedAt });
+    await expect(offers().putOffer({ ...stale, percentOff: 30 }, { expectedUpdatedAt: offer.updatedAt })).rejects.toThrow();
     expect(bodyOf(await list()).items.find((o: { offerId: string }) => o.offerId === offerId).active).toBe(false);
   });
 

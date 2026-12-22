@@ -1,29 +1,16 @@
-// Every Cognito call goes through this module, so local mode can swap in the fixture (design D9).
+// Every Cognito call goes through this adapter, so local mode can swap in the fixture (design D9).
 import {
   AdminCreateUserCommand,
   AdminGetUserCommand,
   AdminDeleteUserCommand,
   AdminDisableUserCommand,
-  CognitoIdentityProviderClient,
+  type CognitoIdentityProviderClient,
   ListUsersCommand,
   UsernameExistsException,
   UserNotFoundException,
   type AttributeType,
 } from '@aws-sdk/client-cognito-identity-provider';
-import type { Consumer } from '../domain/types.js';
-import { findFixtureUser } from './fixture.js';
-import { isLocalMode } from './localMode.js';
-
-export interface Identity {
-  getConsumer(sub: string): Promise<Consumer | null>;
-  disableConsumer(sub: string): Promise<void>;
-  deleteConsumer(sub: string): Promise<void>;
-  createMerchant(email: string): Promise<string>;
-  findMerchantSub(email: string): Promise<string | null>;
-  deleteMerchant(sub: string): Promise<void>;
-}
-
-export class MerchantEmailTakenError extends Error {}
+import { MerchantEmailTakenError, type Identity } from '../../../application/ports/identity.js';
 
 const attribute = (attributes: AttributeType[] | undefined, name: string) =>
   attributes?.find((a) => a.Name === name)?.Value;
@@ -117,33 +104,4 @@ export function cognitoIdentity(
       }
     },
   };
-}
-
-export const fixtureIdentity: Identity = {
-  async getConsumer(sub) {
-    const user = findFixtureUser(sub, 'consumer');
-    return user ? { sub: user.sub, displayName: user.displayName } : null;
-  },
-  // shortcut: local DELETE /me anonymises redemptions but keeps the fixture user, so the account can sign in again locally
-  async disableConsumer() {},
-  async deleteConsumer() {},
-  async createMerchant() {
-    throw new Error('Admin routes are not used in local mode; seed-local.ts writes merchants directly');
-  },
-  async findMerchantSub() {
-    return null;
-  },
-  async deleteMerchant() {},
-};
-
-let cached: Identity | undefined;
-
-export function identity(): Identity {
-  cached ??= isLocalMode()
-    ? fixtureIdentity
-    : cognitoIdentity(new CognitoIdentityProviderClient({}), {
-        consumerPoolId: process.env.CONSUMER_USER_POOL_ID ?? '',
-        merchantPoolId: process.env.MERCHANT_USER_POOL_ID ?? '',
-      });
-  return cached;
 }

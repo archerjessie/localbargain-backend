@@ -1,7 +1,6 @@
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { dynamoClient, tableName } from '../../src/data/clients.js';
-import { deleteOffer, getOffer, putOffer } from '../../src/data/offers.js';
+import { dynamoClient, offers, tableName } from '../../src/handlers/wiring.js';
 import { signQr } from '../../src/domain/qr.js';
 import { handler } from '../../src/handlers/merchant.js';
 import { expectContract } from '../support/contract.js';
@@ -10,7 +9,6 @@ import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 
 // Stubbed boundaries only: SSM (the key) and Cognito (consumer lookup).
 const key = Buffer.alloc(32, 5);
-vi.mock('../../src/data/qrKey.js', () => ({ qrKey: async () => key }));
 // Hooks let a test change the world in the middle of a scan, at the moment the consumer is looked up.
 const duringLookup: { hook: (() => Promise<void>) | undefined } = { hook: undefined };
 const gone = new Set<string>();
@@ -18,8 +16,9 @@ const consumers: Record<string, { sub: string; displayName?: string }> = {
   'consumer-a': { sub: 'consumer-a', displayName: 'Alex' },
   'consumer-noname': { sub: 'consumer-noname' },
 };
-vi.mock('../../src/identity/identity.js', async (original) => ({
-  ...(await original<typeof import('../../src/identity/identity.js')>()),
+vi.mock('../../src/handlers/wiring.js', async (original) => ({
+  ...(await original<typeof import('../../src/handlers/wiring.js')>()),
+  qrKey: async () => key,
   identity: () => ({
     // The answer is fixed first, then the hook changes the world, as if it happened just after this lookup.
     getConsumer: async (sub: string) => {
@@ -130,7 +129,7 @@ describe('POST /merchant/redemptions', () => {
 
   it('answers a deactivated or deleted offer with 422 and records nothing', async () => {
     await rejects(qrFor('consumer-a', 'paused'), 422, 'offer_unavailable');
-    await deleteOffer('shop-a', 'gone');
+    await offers().deleteOffer('shop-a', 'gone');
     await rejects(qrFor('consumer-a', 'gone'), 422, 'offer_unavailable');
   });
 
@@ -145,8 +144,8 @@ describe('POST /merchant/redemptions', () => {
 
   it('answers 422 and records nothing when the offer is deactivated during the scan', async () => {
     duringLookup.hook = async () => {
-      const offer = (await getOffer('shop-a', 'paused-mid-scan'))!;
-      await putOffer({ ...offer, active: false, updatedAt: new Date().toISOString() }, { expectedUpdatedAt: offer.updatedAt });
+      const offer = (await offers().getOffer('shop-a', 'paused-mid-scan'))!;
+      await offers().putOffer({ ...offer, active: false, updatedAt: new Date().toISOString() }, { expectedUpdatedAt: offer.updatedAt });
     };
     await rejects(qrFor('consumer-a', 'paused-mid-scan'), 422, 'offer_unavailable');
   });

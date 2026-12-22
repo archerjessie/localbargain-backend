@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { deleteOffer } from '../../src/data/offers.js';
 import { verifyQr } from '../../src/domain/qr.js';
 import { handler } from '../../src/handlers/consumer.js';
+import { offers } from '../../src/handlers/wiring.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 
 // The only stubbed boundary: SSM, which holds the deployed key.
 const key = Buffer.alloc(32, 9);
-vi.mock('../../src/data/qrKey.js', () => ({ qrKey: async () => key }));
+vi.mock('../../src/handlers/wiring.js', async (original) => ({ ...(await original<typeof import('../../src/handlers/wiring.js')>()), qrKey: async () => key }));
 
 const qr = (merchantId: string, offerId: string, sub = 'consumer-a') =>
   handler(apiEvent('GET /merchants/{merchantId}/offers/{offerId}/qr', { sub, path: { merchantId, offerId } }));
@@ -55,7 +55,7 @@ describe('GET /merchants/{merchantId}/offers/{offerId}/qr', () => {
   it('answers 404 once the offer is deleted', async () => {
     await putItems([], [testOffer('m1', 'short-lived')]);
     expect((await qr('m1', 'short-lived')).statusCode).toBe(200);
-    await deleteOffer('m1', 'short-lived');
+    await offers().deleteOffer('m1', 'short-lived');
     expect((await qr('m1', 'short-lived')).statusCode).toBe(404);
   });
 

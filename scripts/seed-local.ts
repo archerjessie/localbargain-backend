@@ -4,9 +4,10 @@ import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { dynamoClient, s3Client } from '../src/data/clients.js';
-import { merchantProfileItem, offerItem } from '../src/data/items.js';
-import { tableDefinition } from '../src/data/table.js';
+import { createDynamoClient } from '../src/adapters/outbound/dynamodb/client.js';
+import { merchantProfileItem, offerItem } from '../src/adapters/outbound/dynamodb/items.js';
+import { tableDefinition } from '../src/adapters/outbound/dynamodb/table.js';
+import { createS3Client } from '../src/adapters/outbound/s3/client.js';
 import { geohash } from '../src/domain/geo.js';
 import { signQr } from '../src/domain/qr.js';
 import type { MerchantProfile, Offer } from '../src/domain/types.js';
@@ -16,12 +17,11 @@ const { Parameters: localEnv } = JSON.parse(readFileSync(new URL('../local/env.j
 };
 
 // The script runs on the host, so it reaches Docker on localhost rather than the Docker-network names in env.json.
-Object.assign(process.env, {
-  TABLE_NAME: localEnv.TABLE_NAME,
-  DYNAMODB_ENDPOINT: 'http://localhost:8000',
-  S3_ENDPOINT: 'http://localhost:9000',
-  S3_ACCESS_KEY_ID: localEnv.S3_ACCESS_KEY_ID,
-  S3_SECRET_ACCESS_KEY: localEnv.S3_SECRET_ACCESS_KEY,
+const db = createDynamoClient('http://localhost:8000');
+const s3 = createS3Client({
+  endpoint: 'http://localhost:9000',
+  accessKeyId: localEnv.S3_ACCESS_KEY_ID ?? '',
+  secretAccessKey: localEnv.S3_SECRET_ACCESS_KEY ?? '',
 });
 const table = localEnv.TABLE_NAME!;
 const bucket = localEnv.IMAGE_BUCKET!;
@@ -105,7 +105,6 @@ function samplePng(): Buffer {
 }
 
 async function ensureTable() {
-  const db = dynamoClient();
   try {
     await db.send(new DescribeTableCommand({ TableName: table }));
     console.log(`table ${table} exists`);
@@ -118,11 +117,11 @@ async function ensureTable() {
 
 await ensureTable();
 for (const item of [...merchants.map(merchantProfileItem), ...offers.map(offerItem)]) {
-  await dynamoClient().send(new PutCommand({ TableName: table, Item: item }));
+  await db.send(new PutCommand({ TableName: table, Item: item }));
 }
 console.log(`wrote ${merchants.length} merchants and ${offers.length} offers (${offers.filter((o) => o.active).length} active)`);
 
-await s3Client().send(new PutObjectCommand({ Bucket: bucket, Key: imageKey, Body: samplePng(), ContentType: 'image/png' }));
+await s3.send(new PutObjectCommand({ Bucket: bucket, Key: imageKey, Body: samplePng(), ContentType: 'image/png' }));
 console.log(`uploaded ${imageKey}`);
 console.log(`imageUrl: ${localEnv.IMAGE_BASE_URL}${imageKey}`);
 

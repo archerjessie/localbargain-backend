@@ -1,5 +1,5 @@
 // GET /me/redemptions and GET /merchant/redemptions differ only in whose history they read and how it is shown.
-import { InvalidCursorError } from '../data/history.js';
+import { InvalidCursorError, type HistoryPage } from '../application/ports/history.js';
 import { errorResponse, json } from '../adapters/inbound/http/responses.js';
 import type { Redemption } from '../domain/types.js';
 import { cursorQuery, parseRequest } from '../adapters/inbound/http/validation.js';
@@ -9,7 +9,7 @@ import type { Route } from './router.js';
 
 export function historyRoute(
   pool: Pool,
-  read: (sub: string, cursor?: string) => Promise<{ items: Redemption[]; nextCursor?: string }>,
+  read: (sub: string, cursor?: string) => Promise<HistoryPage>,
   view: (redemption: Redemption) => object,
 ): Route {
   return async (event) => {
