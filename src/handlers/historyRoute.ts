@@ -1,9 +1,8 @@
 // GET /me/redemptions and GET /merchant/redemptions differ only in whose history they read and how it is shown.
 import { InvalidCursorError } from '../data/history.js';
-import { errorResponse } from '../domain/errors.js';
-import { json } from '../domain/responses.js';
+import { errorResponse, json } from '../adapters/inbound/http/responses.js';
 import type { Redemption } from '../domain/types.js';
-import { cursorQuery, parseRequest } from '../domain/validation.js';
+import { cursorQuery, parseRequest } from '../adapters/inbound/http/validation.js';
 import { getCaller } from '../identity/caller.js';
 import type { Pool } from '../identity/fixture.js';
 import type { Route } from './router.js';

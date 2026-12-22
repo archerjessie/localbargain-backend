@@ -113,7 +113,7 @@ Images live in a private S3 bucket that CloudFront reads through Origin Access C
 
 ## Data sources
 
-### Localities (`src/reference/localities.json`)
+### Localities (`src/domain/reference/localities.json`)
 
 `GET /locations` searches a list of Australian suburbs with their state, postcode, and centroid coordinates.
 

@@ -1,6 +1,5 @@
-import type { Consumer } from '../identity/identity.js';
 import { discountedPriceCents } from './pricing.js';
-import type { MerchantProfile, Offer, Redemption } from './types.js';
+import type { Consumer, MerchantProfile, Offer, Redemption } from './types.js';
 
 // List prices at scan time only. No payment, transaction, or amount-paid fields (redemptions spec).
 export function snapshotRedemption(input: {

@@ -1,6 +1,5 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
-import { errorResponse } from '../domain/errors.js';
-import type { JsonResponse } from '../domain/responses.js';
+import { errorResponse, type JsonResponse } from '../adapters/inbound/http/responses.js';
 
 // Generic over the event, because the admin function sits behind the IAM authorizer, not a JWT one.
 export type Route<E = APIGatewayProxyEventV2WithJWTAuthorizer> = (event: E) => Promise<JsonResponse>;

@@ -9,7 +9,7 @@ import {
   parseJsonBody,
   parseRequest,
   redemptionCreate,
-} from '../../src/domain/validation.js';
+} from '../../src/adapters/inbound/http/validation.js';
 
 const validOffer = { productName: 'Flat white', categoryId: 'coffee', percentOff: 20, originalPriceCents: 450 };
 const validMerchant = {

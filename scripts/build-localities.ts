@@ -1,4 +1,4 @@
-// Converts the australian_postcodes CSV into src/reference/localities.json.
+// Converts the australian_postcodes CSV into src/domain/reference/localities.json.
 // Usage: node scripts/build-localities.ts <path/to/australian_postcodes.csv>
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -71,5 +71,5 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const localities = [...byKey.values()].sort(
   (a, b) => compare(a.suburb, b.suburb) || compare(a.state, b.state) || compare(a.postcode, b.postcode),
 );
-writeFileSync(new URL('../src/reference/localities.json', import.meta.url), JSON.stringify(localities) + '\n');
+writeFileSync(new URL('../src/domain/reference/localities.json', import.meta.url), JSON.stringify(localities) + '\n');
 console.log(`wrote ${localities.length} localities`);

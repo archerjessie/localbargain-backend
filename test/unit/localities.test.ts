@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import localities from '../../src/reference/localities.json' with { type: 'json' };
+import localities from '../../src/domain/reference/localities.json' with { type: 'json' };
 
 describe('localities.json', () => {
   it('has Richmond in both VIC and NSW', () => {

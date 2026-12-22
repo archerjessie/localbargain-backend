@@ -1,6 +1,6 @@
 // Stored item attributes from design D5, without the DynamoDB keys.
-import type { CategoryId } from '../reference/categories.js';
-import type { ShopType } from '../reference/shopTypes.js';
+import type { CategoryId } from './reference/categories.js';
+import type { ShopType } from './reference/shopTypes.js';
 
 export interface MerchantProfile {
   merchantId: string;
@@ -43,4 +43,9 @@ export interface Redemption {
   percentOff: number;
   originalPriceCents: number;
   discountedPriceCents: number;
+}
+
+export interface Consumer {
+  sub: string;
+  displayName?: string;
 }

@@ -1,10 +1,9 @@
 // Request schemas that mirror openapi.yaml (design D7). Integration tests check responses against the contract.
 import { z } from 'zod';
-import { categories, type CategoryId } from '../reference/categories.js';
-import { shopTypes } from '../reference/shopTypes.js';
-import { errorResponse } from './errors.js';
-import { MIN_QUERY_LENGTH } from './localitySearch.js';
-import type { JsonResponse } from './responses.js';
+import { categories, type CategoryId } from '../../../domain/reference/categories.js';
+import { shopTypes } from '../../../domain/reference/shopTypes.js';
+import { MIN_QUERY_LENGTH } from '../../../domain/localitySearch.js';
+import { errorResponse, type JsonResponse } from './responses.js';
 
 const categoryIds = categories.map((c) => c.categoryId) as [CategoryId, ...CategoryId[]];
 

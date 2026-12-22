@@ -10,13 +10,9 @@ import {
   UserNotFoundException,
   type AttributeType,
 } from '@aws-sdk/client-cognito-identity-provider';
+import type { Consumer } from '../domain/types.js';
 import { findFixtureUser } from './fixture.js';
 import { isLocalMode } from './localMode.js';
-
-export interface Consumer {
-  sub: string;
-  displayName?: string;
-}
 
 export interface Identity {
   getConsumer(sub: string): Promise<Consumer | null>;
