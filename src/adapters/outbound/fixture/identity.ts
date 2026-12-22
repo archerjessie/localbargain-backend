@@ -1,6 +1,6 @@
 // Local mode (design D9): the fixture users in local/users.json stand in for Cognito.
 import type { Identity } from '../../../application/ports/identity.js';
-import { findFixtureUser } from '../../../identity/fixture.js';
+import { findFixtureUser } from './users.js';
 
 export const fixtureIdentity: Identity = {
   async getConsumer(sub) {

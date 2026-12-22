@@ -1,19 +1,19 @@
 // GET /me/redemptions and GET /merchant/redemptions differ only in whose history they read and how it is shown.
-import { InvalidCursorError, type HistoryPage } from '../application/ports/history.js';
-import { errorResponse, json } from '../adapters/inbound/http/responses.js';
-import type { Redemption } from '../domain/types.js';
-import { cursorQuery, parseRequest } from '../adapters/inbound/http/validation.js';
-import { getCaller } from '../identity/caller.js';
-import type { Pool } from '../identity/fixture.js';
+import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
+import { InvalidCursorError, type HistoryPage } from '../../../application/ports/history.js';
+import type { Redemption } from '../../../domain/types.js';
+import type { CallerResult } from './caller.js';
+import { errorResponse, json } from './responses.js';
 import type { Route } from './router.js';
+import { cursorQuery, parseRequest } from './validation.js';
 
 export function historyRoute(
-  pool: Pool,
+  getCaller: (event: APIGatewayProxyEventV2WithJWTAuthorizer) => CallerResult,
   read: (sub: string, cursor?: string) => Promise<HistoryPage>,
   view: (redemption: Redemption) => object,
 ): Route {
   return async (event) => {
-    const caller = getCaller(event, pool);
+    const caller = getCaller(event);
     if (!caller.ok) return caller.response;
     const query = parseRequest(cursorQuery, event.queryStringParameters ?? {});
     if (!query.ok) return query.response;

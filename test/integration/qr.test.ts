@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { verifyQr } from '../../src/domain/qr.js';
-import { handler } from '../../src/handlers/consumer.js';
-import { offers } from '../../src/handlers/wiring.js';
+import { handler } from '../../src/main/consumer.js';
+import { offers } from '../../src/main/adapters.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';
 import { createTestTable, merchantAt, putItems, testOffer } from './helpers.js';
 
 // The only stubbed boundary: SSM, which holds the deployed key.
 const key = Buffer.alloc(32, 9);
-vi.mock('../../src/handlers/wiring.js', async (original) => ({ ...(await original<typeof import('../../src/handlers/wiring.js')>()), qrKey: async () => key }));
+vi.mock('../../src/main/adapters.js', async (original) => ({ ...(await original<typeof import('../../src/main/adapters.js')>()), qrKey: async () => key }));
 
 const qr = (merchantId: string, offerId: string, sub = 'consumer-a') =>
   handler(apiEvent('GET /merchants/{merchantId}/offers/{offerId}/qr', { sub, path: { merchantId, offerId } }));

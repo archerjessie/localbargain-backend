@@ -1,9 +1,9 @@
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { dynamoClient, tableName } from '../../src/handlers/wiring.js';
+import { dynamoClient, tableName } from '../../src/main/adapters.js';
 import { redemptionItem } from '../../src/adapters/outbound/dynamodb/items.js';
 import type { Redemption } from '../../src/domain/types.js';
-import { handler as consumer } from '../../src/handlers/consumer.js';
+import { handler as consumer } from '../../src/main/consumer.js';
 import { handler as merchant } from '../../src/handlers/merchant.js';
 import { expectContract } from '../support/contract.js';
 import { apiEvent, bodyOf } from '../support/events.js';

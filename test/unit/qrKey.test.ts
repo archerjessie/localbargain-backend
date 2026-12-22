@@ -2,7 +2,7 @@ import { GetParameterCommand, type SSMClient } from '@aws-sdk/client-ssm';
 import { describe, expect, it, vi } from 'vitest';
 import { fixtureQrKey } from '../../src/adapters/outbound/fixture/qrKey.js';
 import { ssmQrKey } from '../../src/adapters/outbound/ssm/qrKey.js';
-import { qrKeyStore } from '../../src/handlers/wiring.js';
+import { qrKeyStore } from '../../src/main/adapters.js';
 
 const localKey = Buffer.alloc(32, 1).toString('base64');
 const ssmKey = Buffer.alloc(32, 2).toString('base64');

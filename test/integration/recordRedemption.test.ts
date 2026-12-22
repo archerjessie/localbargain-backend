@@ -1,6 +1,6 @@
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { dynamoClient, offers, tableName } from '../../src/handlers/wiring.js';
+import { dynamoClient, offers, tableName } from '../../src/main/adapters.js';
 import { signQr } from '../../src/domain/qr.js';
 import { handler } from '../../src/handlers/merchant.js';
 import { expectContract } from '../support/contract.js';
@@ -16,8 +16,8 @@ const consumers: Record<string, { sub: string; displayName?: string }> = {
   'consumer-a': { sub: 'consumer-a', displayName: 'Alex' },
   'consumer-noname': { sub: 'consumer-noname' },
 };
-vi.mock('../../src/handlers/wiring.js', async (original) => ({
-  ...(await original<typeof import('../../src/handlers/wiring.js')>()),
+vi.mock('../../src/main/adapters.js', async (original) => ({
+  ...(await original<typeof import('../../src/main/adapters.js')>()),
   qrKey: async () => key,
   identity: () => ({
     // The answer is fixed first, then the hook changes the world, as if it happened just after this lookup.

@@ -9,10 +9,10 @@ import { snapshotRedemption } from '../domain/snapshot.js';
 import type { Offer } from '../domain/types.js';
 import { imageUploadRequest, offerCreate, offerUpdate, parseJsonBody, redemptionCreate } from '../adapters/inbound/http/validation.js';
 import { merchantRedemptionView, merchantView, offerView } from '../domain/views.js';
-import { getCaller } from '../identity/caller.js';
-import { historyRoute } from './historyRoute.js';
-import { router } from './router.js';
-import { history, identity, imageBaseUrl, images, merchants, offers, qrKey, redemptions } from './wiring.js';
+import { getCaller, images } from './wiring.js';
+import { historyRoute } from '../adapters/inbound/http/historyRoute.js';
+import { router } from '../adapters/inbound/http/router.js';
+import { history, identity, imageBaseUrl, merchants, offers, qrKey, redemptions } from '../main/adapters.js';
 
 const offerNotFound = () => errorResponse(404, 'not_found', 'Offer not found');
 
@@ -110,7 +110,7 @@ export const handler = router({
     return json(201, await images().createImageUpload(offer.merchantId, offer.offerId, body.data.contentType));
   },
 
-  'GET /merchant/redemptions': historyRoute('merchant', (merchantId, cursor) => history().shopHistory(merchantId, cursor), merchantRedemptionView),
+  'GET /merchant/redemptions': historyRoute((event) => getCaller(event, 'merchant'), (merchantId, cursor) => history().shopHistory(merchantId, cursor), merchantRedemptionView),
 
   // Design D10 order: signature (400), then the offer under this shop (422), then the consumer (404), then one write.
   'POST /merchant/redemptions': async (event) => {

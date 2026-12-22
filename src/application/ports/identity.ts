@@ -1,6 +1,9 @@
 // The user directories: consumer lookups for scans and DELETE /me, merchant accounts for the admin route (design D4).
 import type { Consumer } from '../../domain/types.js';
 
+// The two user pools (design D3).
+export type Pool = 'consumer' | 'merchant';
+
 // Raised by createMerchant when the login email already has an account.
 export class MerchantEmailTakenError extends Error {}
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureIdentity } from '../../src/adapters/outbound/fixture/identity.js';
-import { identityFor } from '../../src/handlers/wiring.js';
+import { identityFor } from '../../src/main/adapters.js';
 
 describe('identityFor', () => {
   it('uses the fixture identity in local mode', () => {
