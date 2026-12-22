@@ -28,7 +28,8 @@
     "validate": "sam validate --lint",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "seed:local": "esbuild scripts/seed-local.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/seed-local.mjs --log-level=warning && node dist/seed-local.mjs",
-    "test:sam-local": "vitest run --config vitest.sam-local.config.ts"
+    "test:sam-local": "vitest run --config vitest.sam-local.config.ts",
+    "test:smoke": "vitest run --config vitest.smoke.config.ts"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1161.0",
